@@ -108,26 +108,10 @@ func icon(mark glyph, size float32, color style.Color) {
 }
 
 func drawStandby(p *ui.Painter, r ui.Rect) {
-	p.FillGradient(r, ui.LinearGradient{
-		From: style.Hex("#141327"), To: style.Hex("#0c0e18"), Angle: 143,
-	}, 13)
-	grid := style.RGBA(157, 134, 224, 0.095)
-	for x := r.X + 16; x < r.X+r.W; x += 24 {
-		p.Line(x, r.Y, x, r.Y+r.H, 1, grid)
-	}
-	for y := r.Y + 16; y < r.Y+r.H; y += 24 {
-		p.Line(r.X, y, r.X+r.W, y, 1, grid)
-	}
-	p.FillGradient(r, ui.LinearGradient{
-		From: style.RGBA(107, 65, 193, 0.16), To: style.RGBA(17, 15, 29, 0),
-	}, 13)
-
-	corner := style.RGBA(187, 170, 255, 0.52)
-	for _, dir := range [][2]float32{{1, 1}, {-1, 1}, {1, -1}, {-1, -1}} {
-		dx, dy := dir[0], dir[1]
-		x := r.X + r.W/2 - (r.W/2-21)*dx
-		y := r.Y + r.H/2 - (r.H/2-21)*dy
-		p.Line(x, y, x+15*dx, y, 1.2, corner)
-		p.Line(x, y, x, y+15*dy, 1.2, corner)
+	const spacing = 20
+	for y := r.Y + 12; y < r.Y+r.H-10; y += spacing {
+		for x := r.X + 12; x < r.X+r.W-10; x += spacing {
+			p.Fill(ui.Rect{X: x, Y: y, W: 1.5, H: 1.5}, canvasDot, 0.75)
+		}
 	}
 }

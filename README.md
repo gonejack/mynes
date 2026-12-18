@@ -1,6 +1,6 @@
 # MyNES
 
-MyNES 是用 Go 编写的 NES 桌面模拟器。深色圆角界面由 [MyGo 原生 UI](https://mygo.run/docs/ui) 绘制，CPU、PPU 和 APU 使用 [fogleman/nes](https://github.com/fogleman/nes) 的 Go 核心。播放器提供清晰的像素缩放、音量调节、全屏和卡带信息。
+MyNES 是用 Go 编写的 NES 桌面模拟器。界面以 [MyGo 原生 UI](https://mygo.run/docs/ui) 绘制，采用 [Sunbeam](https://github.com/AstraFoundry/design) 主题，随系统切换浅色和深色。CPU、PPU 和 APU 使用 [fogleman/nes](https://github.com/fogleman/nes) 的 Go 核心。播放器提供清晰的像素缩放、音量调节、全屏和卡带信息。
 
 ## 启动
 

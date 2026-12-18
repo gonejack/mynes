@@ -97,7 +97,7 @@ func parseROM(data []byte) (*ROM, error) {
 
 	return &ROM{
 		Mapper:   mapper,
-		Size:     (prgBanks*prgBankSize + chrBanks*chrBankSize),
+		Size:     prgBanks*prgBankSize + chrBanks*chrBankSize,
 		prg:      data[pos:prgEnd],
 		chr:      data[prgEnd:chrEnd],
 		trainer:  data[headerSize:pos],

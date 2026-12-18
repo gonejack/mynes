@@ -91,7 +91,6 @@ func (a *player) pickROM() {
 		})
 	}()
 }
-
 func (a *player) openPath(path string) {
 	if a.closed {
 		return
@@ -107,7 +106,6 @@ func (a *player) openPath(path string) {
 	}
 	a.insert(rom)
 }
-
 func (a *player) insert(rom *emulator.ROM) {
 	a.notice.Set("")
 	if a.machine != nil {
@@ -128,7 +126,6 @@ func (a *player) insert(rom *emulator.ROM) {
 	a.publishFrame()
 	a.resume()
 }
-
 func (a *player) restart() {
 	if a.machine == nil {
 		return
@@ -143,7 +140,6 @@ func (a *player) restart() {
 	a.publishFrame()
 	a.resume()
 }
-
 func (a *player) toggleRun() {
 	if a.running.Peek() {
 		a.pause()
@@ -152,7 +148,6 @@ func (a *player) toggleRun() {
 	}
 	a.resume()
 }
-
 func (a *player) resume() {
 	if a.machine == nil || a.running.Peek() || a.fault.Peek() || a.closed {
 		return
@@ -173,7 +168,6 @@ func (a *player) resume() {
 	a.nextBattery = now.Add(5 * time.Second)
 	a.pulse()
 }
-
 func (a *player) pause() {
 	if a.pulseCancel != nil {
 		a.pulseCancel()
@@ -188,7 +182,6 @@ func (a *player) pause() {
 	}
 	a.running.Set(false)
 }
-
 func (a *player) pulse() {
 	a.pulseCancel = nil
 	if !a.running.Peek() {
@@ -222,14 +215,12 @@ func (a *player) pulse() {
 	}
 	a.pulseCancel = a.ctx.After(max(0, time.Until(a.nextFrame)), a.pulse)
 }
-
 func (a *player) publishFrame() {
 	a.bufferIndex = 1 - a.bufferIndex
 	buf := a.buffers[a.bufferIndex]
 	copy(buf.Pix, a.machine.Frame().Pix)
 	a.bitmap.Update(buf)
 }
-
 func (a *player) saveBattery() {
 	if a.machine != nil {
 		if err := a.machine.SaveBattery(); err != nil {
@@ -237,7 +228,6 @@ func (a *player) saveBattery() {
 		}
 	}
 }
-
 func (a *player) toggleMute() {
 	if v := a.volume.Peek(); v > 0 {
 		a.volumeBefore = v
@@ -246,14 +236,12 @@ func (a *player) toggleMute() {
 	}
 	a.volume.Set(a.volumeBefore)
 }
-
 func (a *player) setFullScreen(full bool) {
 	if a.window == nil {
 		return
 	}
 	a.window.SetFullScreen(full)
 }
-
 func (a *player) close() {
 	if a.closed {
 		return
@@ -283,31 +271,29 @@ type liveAudio struct {
 	stop    chan struct{}
 }
 
-func (*liveAudio) SampleRate() int { return audioRate }
-func (*liveAudio) Channels() int   { return 1 }
-func (*liveAudio) Len() int64      { return -1 }
-
-func (*liveAudio) SetPosition(frame int64) error {
+func (v *liveAudio) SampleRate() int { return audioRate }
+func (v *liveAudio) Channels() int   { return 1 }
+func (v *liveAudio) Len() int64      { return -1 }
+func (v *liveAudio) SetPosition(frame int64) error {
 	if frame != 0 {
 		return fmt.Errorf("实时音频无法跳转")
 	}
 	return nil
 }
-
-func (d *liveAudio) Read(buf []float32) (int, error) {
+func (v *liveAudio) Read(buf []float32) (int, error) {
 	if len(buf) == 0 {
 		return 0, nil
 	}
 	select {
-	case <-d.stop:
+	case <-v.stop:
 		return 0, io.EOF
-	case buf[0] = <-d.samples:
+	case buf[0] = <-v.samples:
 	}
 	for i := 1; i < len(buf); i++ {
 		select {
-		case <-d.stop:
+		case <-v.stop:
 			return i, io.EOF
-		case buf[i] = <-d.samples:
+		case buf[i] = <-v.samples:
 		default:
 			return i, nil
 		}
